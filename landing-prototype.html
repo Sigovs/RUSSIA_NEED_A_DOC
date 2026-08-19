@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дело в России — лендинг (прототип)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16233A; --paper:#F7F6F3; --surface:#FFFFFF;
+  --seal:#4A3A8C; --seal-soft:#EDE9F7; --time:#B4551F;
+  --muted:#6C7689; --line:#DCD9D2; --ok:#2C6E52; --r:4px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Golos Text',system-ui,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:'Bitter',Georgia,serif;font-weight:700;letter-spacing:-.01em;margin:0}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:var(--muted);font-family:'JetBrains Mono',monospace}
+a{color:var(--seal)}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--seal);outline-offset:3px}
+
+header{border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:20}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.mark{display:flex;align-items:center;gap:10px;font-family:'Bitter',serif;font-weight:700;font-size:18px}
+.seal-dot{width:26px;height:26px;border:1.5px solid var(--seal);border-radius:50%;display:grid;place-items:center;
+  color:var(--seal);font-size:11px;font-family:'JetBrains Mono',monospace;flex:none}
+.hdr a.nav{font-size:14px;color:var(--muted);text-decoration:none}
+
+/* hero */
+.hero{padding:56px 0 30px}
+.hero h1{font-size:clamp(30px,5.4vw,52px);line-height:1.06;max-width:15ch}
+.hero .lede{max-width:54ch;color:var(--muted);margin:20px 0 0;font-size:18px}
+
+/* маршрут-полоска: подпись страницы */
+.route-strip{display:flex;align-items:center;gap:0;margin:30px 0 0;flex-wrap:wrap}
+.node{display:flex;align-items:center;gap:9px;font-size:13px;font-family:'JetBrains Mono',monospace;
+  color:var(--muted);white-space:nowrap}
+.node b{width:8px;height:8px;border-radius:50%;background:var(--seal);flex:none}
+.node.end b{background:var(--time)}
+.dash{flex:1;min-width:26px;height:1px;background:repeating-linear-gradient(90deg,var(--line) 0 5px,transparent 5px 10px);margin:0 11px}
+
+/* picker */
+.picker{padding:20px 0 60px}
+.picker h2{font-size:clamp(21px,3.2vw,27px);margin-bottom:6px}
+.picker .sub{color:var(--muted);margin:0 0 22px;max-width:56ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}
+.tile{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);
+  padding:17px 18px;cursor:pointer;transition:.14s;color:var(--ink)}
+.tile:hover{border-color:var(--seal);transform:translateY(-1px)}
+.tile[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tile[aria-pressed=true] .t-sub{color:#B9C1D0}
+.t-name{font-weight:600;font-size:16px;margin-bottom:4px}
+.t-sub{font-size:13.5px;color:var(--muted);line-height:1.4}
+
+/* answer card */
+.answer{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:26px;display:none}
+.answer.on{display:block;animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.a-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start;
+  padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.a-head h3{font-size:22px;margin-bottom:6px}
+.a-head .desc{color:var(--muted);font-size:15px;max-width:46ch;margin:0}
+.pricebox{text-align:right;flex:none}
+.pricebox .tag{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;
+  font-weight:700;color:var(--ok)}
+.pricebox.est .tag{color:var(--seal)}
+.pricebox .p{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:27px;line-height:1.2}
+.pricebox .t{font-size:12.5px;color:var(--muted)}
+.a-cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.a-cols h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;
+  color:var(--muted);margin:0 0 10px;font-weight:700}
+.a-cols ul,.a-cols ol{margin:0;padding-left:19px;font-size:15px}
+.a-cols li{margin-bottom:6px}
+.a-foot{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--seal);color:#fff;border:none;border-radius:var(--r);padding:12px 22px;
+  font-size:16px;font-weight:600;cursor:pointer;transition:background .15s;text-decoration:none;display:inline-block}
+.btn:hover{background:#3B2E70}
+.btn.ghost{background:transparent;color:var(--seal);border:1.5px solid var(--seal)}
+.btn.ghost:hover{background:var(--seal-soft)}
+.note{font-size:13.5px;color:var(--muted);margin:0}
+
+/* мягкая врезка про срок — только внутри наследства */
+.soft{margin-top:18px;padding:16px 18px;background:var(--seal-soft);border-radius:var(--r);font-size:14.5px}
+.soft b{display:block;margin-bottom:5px;font-family:'Bitter',serif;font-size:16px}
+.soft a{font-weight:600}
+
+section{padding:54px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(21px,3.2vw,29px);margin-bottom:8px}
+section .sub{color:var(--muted);max-width:56ch;margin:0 0 26px}
+
+.steps{display:grid;gap:0}
+.step{display:grid;grid-template-columns:96px 1fr;gap:18px;padding:19px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:none}
+.step .when{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--seal);padding-top:3px}
+.step h3{font-size:17px;margin-bottom:5px}
+.step p{margin:0;font-size:15px;color:var(--muted)}
+
+/* tracker */
+.tracker{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;
+  padding:22px 24px;border-bottom:1px solid var(--line)}
+.tk-head h3{font-size:19px}
+.tk-cd{text-align:right;flex:none}
+.tk-cd .n{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:34px;line-height:1;color:var(--seal)}
+.tk-cd .l{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;margin-top:5px}
+.tk-steps{list-style:none;margin:0;padding:6px 24px 8px}
+.tk{display:grid;grid-template-columns:22px 1fr auto;gap:14px;align-items:start;padding:15px 0;position:relative}
+.tk:not(:last-child)::after{content:"";position:absolute;left:6.5px;top:32px;bottom:-2px;width:1px;background:var(--line)}
+.tk .dot{width:14px;height:14px;border-radius:50%;margin-top:4px;flex:none;position:relative;z-index:1;
+  border:2px solid var(--line);background:var(--surface)}
+.tk.done .dot{background:var(--ok);border-color:var(--ok)}
+.tk.now .dot{background:var(--seal);border-color:var(--seal);box-shadow:0 0 0 4px var(--seal-soft)}
+.tk.now.over .dot{background:var(--time);border-color:var(--time);box-shadow:0 0 0 4px #F6E9DF}
+.tk-t{font-weight:600;font-size:15.5px}
+.tk.wait .tk-t{color:var(--muted);font-weight:500}
+.tk-m{font-size:13px;color:var(--muted);margin-top:3px;font-family:'JetBrains Mono',monospace;line-height:1.45}
+.tk.now.over .tk-m{color:var(--time)}
+.tk-d{font-size:13px;color:var(--muted);font-family:'JetBrains Mono',monospace;padding-top:3px;white-space:nowrap}
+.tk-foot{padding:15px 24px;border-top:1px solid var(--line);background:var(--paper);
+  font-size:13px;color:var(--muted)}
+@media(max-width:560px){.tk{grid-template-columns:22px 1fr}.tk-d{display:none}.tk-cd{text-align:left}}
+
+/* шаги с экранами */
+.walk{display:grid;gap:34px;margin-top:26px}
+.wstep{display:grid;grid-template-columns:1fr 1.15fr;gap:28px;align-items:center}
+.wstep:nth-child(even) .wtxt{order:2}
+.wnum{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.12em;
+ color:var(--seal);margin-bottom:8px}
+.wtxt h3{font-size:19px;margin-bottom:7px}
+.wtxt p{margin:0;color:var(--muted);font-size:15.5px}
+.frame{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);
+ box-shadow:0 8px 26px rgba(22,35,58,.09)}
+.fbar{background:var(--paper);border-bottom:1px solid var(--line);padding:7px 11px;display:flex;
+ align-items:center;gap:6px}
+.fbar i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block}
+.fbar span{font-size:10.5px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-left:6px}
+.fbody{padding:15px}
+.mrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.mrow h4{font-family:'Bitter',serif;font-size:14.5px;margin:0}
+.mrow .mid{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.mcnt{text-align:right}
+.mcnt b{font-family:'JetBrains Mono',monospace;font-size:24px;color:var(--seal);display:block;line-height:1}
+.mcnt small{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+ font-family:'JetBrains Mono',monospace}
+.mban{background:var(--seal-soft);border-radius:3px;padding:9px 11px;font-size:12px;margin-bottom:12px}
+.mban b{display:block;font-family:'Bitter',serif;font-size:12.5px;margin-bottom:2px}
+.mst{display:grid;grid-template-columns:13px 1fr;gap:9px;padding:6px 0;font-size:12px}
+.mst i{width:9px;height:9px;border-radius:50%;background:var(--surface);border:2px solid var(--line);
+ margin-top:3px;display:block}
+.mst.d i{background:var(--ok);border-color:var(--ok)}
+.mst.n i{background:var(--seal);border-color:var(--seal)}
+.mst.o i{background:var(--time);border-color:var(--time)}
+.mst .mt{font-weight:600}
+.mst.w .mt{color:var(--muted);font-weight:500}
+.mst .mm{font-size:10.5px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.mst.o .mm{color:var(--time);font-weight:700}
+.mev{display:grid;grid-template-columns:20px 1fr;gap:9px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mev:last-child{border:none}
+.mav{width:20px;height:20px;border-radius:50%;background:var(--seal);color:#fff;font-size:9px;
+ display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:700}
+.mav.s{background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+.mev .mw{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:2px}
+.mev .mx{font-size:12px}
+.mchk{font-size:10.5px;color:var(--ok);font-family:'JetBrains Mono',monospace;font-weight:700;margin-top:4px}
+.mmail{font-size:12px}
+.mmail .sub{font-weight:600;font-size:13px;margin-bottom:6px;font-family:'Bitter',serif}
+.mmail ol{margin:6px 0 0;padding-left:16px;color:var(--muted)}
+.mmail li{margin-bottom:3px}
+@media(max-width:720px){.wstep{grid-template-columns:1fr;gap:16px}.wstep:nth-child(even) .wtxt{order:0}}
+
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:22px}
+.trust div h3{font-size:16px;margin-bottom:6px}
+.trust div p{margin:0;font-size:14.5px;color:var(--muted)}
+
+.form{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.fields label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+input,select,textarea{font-family:'Golos Text',sans-serif;font-size:16px;padding:12px 13px;
+  border:1.5px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);width:100%}
+textarea{min-height:78px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--seal);outline:none}
+.sent{display:none;margin-top:16px;padding:18px;border-left:3px solid var(--ok);background:#EAF2ED;border-radius:0 var(--r) var(--r) 0}
+.sent.on{display:block}
+.sent .case{font-family:'JetBrains Mono',monospace;font-weight:700}
+
+footer{border-top:1px solid var(--line);padding:30px 0 46px;font-size:13px;color:var(--muted)}
+footer p{margin:0 0 9px;max-width:74ch}
+.proto{background:var(--ink);color:#fff;font-size:13px;padding:9px 0;text-align:center;font-family:'JetBrains Mono',monospace}
+@media(max-width:640px){.a-cols{grid-template-columns:1fr;gap:20px}.fields{grid-template-columns:1fr}
+  .step{grid-template-columns:1fr;gap:4px}.pricebox{text-align:left}}
+</style>
+</head>
+<body>
+
+<div class="proto">ПРОТОТИП ЛЕНДИНГА · мягкий вход · тексты и цены — заглушки</div>
+
+<header><div class="wrap hdr">
+  <div class="mark"><span class="seal-dot">РФ</span> Дело в России</div>
+  <a class="nav" href="#zayavka">Оставить заявку →</a>
+</div></header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Для русскоязычных в США</div>
+    <h1>Ваши дела в России — без поездки в Россию</h1>
+    <p class="lede">Доверенности, документы, недвижимость, наследство. Работу в России выполняет юрист-партнёр, координацию и общение с вами — мы. Фиксированная цена, понятный срок, ответственность по договору в США.</p>
+
+    <div class="route-strip" aria-label="Как проходит документ">
+      <span class="node"><b></b> вы в США</span><span class="dash"></span>
+      <span class="node"><b></b> нотариус штата</span><span class="dash"></span>
+      <span class="node"><b></b> апостиль</span><span class="dash"></span>
+      <span class="node end"><b></b> юрист в России</span>
+    </div>
+  </div>
+
+  <div class="picker">
+    <h2>С чего начать</h2>
+    <p class="sub">Выберите, что вам нужно. Цену и срок покажем сразу — без формы, звонка и ожидания.</p>
+
+    <div class="tiles" id="tiles">
+      <button class="tile" aria-pressed="false" data-k="poa">
+        <div class="t-name">Доверенность для России</div>
+        <div class="t-sub">Чтобы кто-то мог действовать за вас: сделка, банк, суд, ЗАГС</div></button>
+      <button class="tile" aria-pressed="false" data-k="doc">
+        <div class="t-name">Получить документ из России</div>
+        <div class="t-sub">Свидетельство ЗАГС, архивная справка, выписка ЕГРН</div></button>
+      <button class="tile" aria-pressed="false" data-k="realty">
+        <div class="t-name">Недвижимость</div>
+        <div class="t-sub">Сдать, управлять, продать или просто разобраться с долгами</div></button>
+      <button class="tile" aria-pressed="false" data-k="inherit">
+        <div class="t-name">Наследство</div>
+        <div class="t-sub">Оформить права на имущество в России</div></button>
+      <button class="tile" aria-pressed="false" data-k="pension">
+        <div class="t-name">Пенсия и справки</div>
+        <div class="t-sub">Акт о личной явке, выплаты, документы для СФР</div></button>
+      <button class="tile" aria-pressed="false" data-k="close">
+        <div class="t-name">Закрыть дела после отъезда</div>
+        <div class="t-sub">ИП, долги приставам, регистрация, счета, развод</div></button>
+    </div>
+
+    <div class="answer" id="answer">
+      <div class="a-head">
+        <div><h3 id="aTitle"></h3><p class="desc" id="aDesc"></p></div>
+        <div class="pricebox" id="aPrice">
+          <div class="tag" id="aTag"></div>
+          <div class="p" id="aP"></div>
+          <div class="t" id="aT"></div>
+        </div>
+      </div>
+      <div class="a-cols">
+        <div><h4>Что входит</h4><ul id="aIncl"></ul></div>
+        <div><h4>Что нужно от вас</h4><ol id="aNeed"></ol></div>
+      </div>
+      <div id="aSoft"></div>
+      <div class="a-foot">
+        <a class="btn" href="#zayavka">Оставить заявку</a>
+        <p class="note">Ответ человека — в течение двух рабочих часов.</p>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:16px">Не нашли своё — <a href="#zayavka">опишите ситуацию</a>, разберёмся и назовём цену.</p>
+  </div>
+
+  <section>
+    <div class="eyebrow">Как это работает</div>
+    <h2>Что произойдёт после заявки</h2>
+    <p class="sub">Ни на одном шаге вас не оставят без цифры. Если не можем назвать точную цену сразу — называем день, когда назовём.</p>
+    <div class="steps">
+      <div class="step"><div class="when">СРАЗУ</div>
+        <div><h3>Письмо с номером обращения и планом</h3>
+        <p>Что происходит в вашей ситуации, какие шаги и в каком порядке, что понадобится от вас. Читать — пять минут.</p></div></div>
+      <div class="step"><div class="when">2 ЧАСА</div>
+        <div><h3>Ответ человека, а не автоответчика</h3>
+        <p>По стандартным позициям — счёт с фиксированной ценой и сроком. По остальным — уточняющие вопросы, без которых оценка будет неточной.</p></div></div>
+      <div class="step"><div class="when">1 ДЕНЬ</div>
+        <div><h3>Оценка юриста в России</h3>
+        <p>Для нестандартных дел: состав работ, цена, срок. Оценка бесплатная и ни к чему не обязывает.</p></div></div>
+      <div class="step"><div class="when">ПОСЛЕ ОПЛАТЫ</div>
+        <div><h3>Созвон 30 минут и карта документов</h3>
+        <p>За двое суток вы получаете таблицу: какой документ, кто его принимает, оригинал или копия, где апостиль, где перевод.</p></div></div>
+      <div class="step"><div class="when">ДАЛЬШЕ</div>
+        <div><h3>Вы видите ход дела, а не ждёте новостей</h3>
+        <p>Каждый этап отмечается в момент, когда он происходит. Видно, что сделано, что идёт прямо сейчас и сколько это обычно занимает. Спрашивать «ну как там?» не нужно — вы и так знаете.</p></div></div>
+    </div>
+
+    <div class="tracker" aria-label="Пример страницы дела">
+      <div class="tk-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom:6px">Страница дела · пример</div>
+          <h3>RU-26-4471 · Наследство, Калининград</h3>
+        </div>
+        <div class="tk-cd">
+          <div class="n" id="tkDays">87</div>
+          <div class="l">дней до срока по закону</div>
+        </div>
+      </div>
+
+      <ul class="tk-steps">
+        <li class="tk done">
+          <span class="dot"></span>
+          <div class="tk-b">
+            <div class="tk-t">Доверенность подписана и апостилирована</div>
+            <div class="tk-m">заняло 12 дней · обычно 10–14</div>
+          </div>
+          <div class="tk-d">14 мая</div>
+        </li>
+        <li class="tk done">
+          <span class="dot"></span>
+          <div class="tk-b">
+            <div class="tk-t">Пакет документов доставлен в Россию</div>
+            <div class="tk-m">заняло 9 дней · обычно 7–12</div>
+          </div>
+          <div class="tk-d">23 мая</div>
+        </li>
+        <li class="tk now over">
+          <span class="dot"></span>
+          <div class="tk-b">
+            <div class="tk-t">Заявление подано нотариусу, дело открыто</div>
+            <div class="tk-m">идёт 6-й день · обычно 1–3 · дольше обычного на стороне нотариальной конторы, статус запрошен</div>
+          </div>
+          <div class="tk-d">идёт</div>
+        </li>
+        <li class="tk wait">
+          <span class="dot"></span>
+          <div class="tk-b">
+            <div class="tk-t">Свидетельство о праве на наследство</div>
+            <div class="tk-m">обычно 30–45 дней после открытия дела</div>
+          </div>
+          <div class="tk-d">—</div>
+        </li>
+        <li class="tk wait">
+          <span class="dot"></span>
+          <div class="tk-b">
+            <div class="tk-t">Регистрация права собственности</div>
+            <div class="tk-m">обычно 5–9 рабочих дней</div>
+          </div>
+          <div class="tk-d">—</div>
+        </li>
+      </ul>
+
+      <div class="tk-foot">
+        Обновлено сегодня в 11:20 юристом в России. Сроки государственных органов и нотариата мы не контролируем и не обещаем — показываем, как есть на самом деле.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Продукт</div>
+    <h2>Как это выглядит у вас</h2>
+    <p class="sub">После оплаты у вас появляется страница дела. Не переписка в мессенджере, из которой ничего не понять, а место, где видно всё.</p>
+
+    <div class="walk">
+
+      <div class="wstep">
+        <div class="wtxt">
+          <div class="wnum">ШАГ 1</div>
+          <h3>Письмо с планом в первые минуты</h3>
+          <p>Номер обращения и объяснение: что происходит в вашей ситуации, какие шаги и в каком порядке, что понадобится от вас. Ещё до того, как вы что-то оплатили.</p>
+        </div>
+        <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>письмо · сразу после заявки</span></div>
+          <div class="fbody mmail">
+            <div class="sub">Дело RU-26-4471 принято. Что дальше</div>
+            <div style="color:var(--muted)">Александр, коротко о вашей ситуации: срок по закону — 9 сентября, это 87 дней. Подготовка документов занимает 4–5 месяцев, значит мы помещаемся, но запускать нужно на этой неделе.</div>
+            <ol>
+              <li>Созвон 30 минут — уточним состав имущества</li>
+              <li>Доверенность: текст под вашу задачу, нотариус, апостиль</li>
+              <li>Отправка в Россию, подача заявления нотариусу</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="wstep">
+        <div class="wtxt">
+          <div class="wnum">ШАГ 2</div>
+          <h3>Счётчик и план по этапам</h3>
+          <p>Сколько осталось до срока по закону, что уже сделано, что идёт прямо сейчас и сколько этап обычно занимает. Если этап затянулся — видно и это, вместе с причиной.</p>
+        </div>
+        <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>кабинет · страница дела</span></div>
+          <div class="fbody">
+            <div class="mrow">
+              <div><h4>Наследство мамы, Калининград</h4><div class="mid">RU-26-4471</div></div>
+              <div class="mcnt"><b>87</b><small>дней до срока</small></div>
+            </div>
+            <div class="mban"><b>Дело идёт по плану</b>От вас сейчас ничего не требуется. Напишем сами, когда появится движение.</div>
+            <div class="mst d"><i></i><div><div class="mt">Доверенность и апостиль</div><div class="mm">заняло 12 дней · обычно 10–14</div></div></div>
+            <div class="mst d"><i></i><div><div class="mt">Пакет доставлен в Россию</div><div class="mm">заняло 9 дней · обычно 7–12</div></div></div>
+            <div class="mst o"><i></i><div><div class="mt">Заявление подано нотариусу</div><div class="mm">идёт 6-й день · обычно 1–3 · статус запрошен</div></div></div>
+            <div class="mst w"><i></i><div><div class="mt">Свидетельство о праве</div><div class="mm">обычно 30–45 дней</div></div></div>
+            <div class="mst w"><i></i><div><div class="mt">Регистрация права</div><div class="mm">обычно 5–9 рабочих дней</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wstep">
+        <div class="wtxt">
+          <div class="wnum">ШАГ 3</div>
+          <h3>Юрист отмечает каждый шаг</h3>
+          <p>Не «мы работаем», а конкретное действие конкретного человека с отметкой времени. Иногда с фотографией расписки или штампа — доказательство надёжнее слов.</p>
+        </div>
+        <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>кабинет · лента дела</span></div>
+          <div class="fbody">
+            <div class="mev"><div class="mav">Н</div><div>
+              <div class="mw">Николай, юрист · 11:40 · 2 дня назад</div>
+              <div class="mx">Отнёс документы нотариусу, дело открыто. Расписку прикладываю — на ней номер наследственного дела.</div>
+              <div class="mchk">✓ Заявление подано в срок · 📎 расписка</div></div></div>
+            <div class="mev"><div class="mav s">·</div><div>
+              <div class="mw">Система · 09:05</div>
+              <div class="mx">Пакет получен в пункте выдачи.</div></div></div>
+            <div class="mev"><div class="mav">Н</div><div>
+              <div class="mw">Николай, юрист · 4 дня назад</div>
+              <div class="mx">Пакет пришёл в отделение, завтра забираю. Проверил по описи — всё на месте.</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wstep">
+        <div class="wtxt">
+          <div class="wnum">ШАГ 4</div>
+          <h3>Тишина объясняется заранее</h3>
+          <p>В середине наследственного дела наступают три месяца, когда по закону нужно просто ждать. Мы говорим об этом до того, как вы успеете подумать, что про вас забыли.</p>
+        </div>
+        <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>кабинет · период ожидания</span></div>
+          <div class="fbody">
+            <div class="mban" style="background:var(--seal-soft)"><b>Следующая запись ожидается 5 сентября</b>
+              Сейчас идёт установленное законом ожидание — свидетельство не выдаётся раньше 9 сентября. Тишина в эти недели нормальна, дело не стоит. Если что-то произойдёт раньше, напишем сразу.</div>
+            <div class="mst n"><i></i><div><div class="mt">Ожидание истечения срока по закону</div><div class="mm">до 9 сентября · действий не требуется</div></div></div>
+            <div class="mst w"><i></i><div><div class="mt">Уплата пошлины</div><div class="mm">от вас · напомним заранее</div></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="note" style="margin-top:26px">Экраны показаны на примере обезличенного дела. <a href="#">Посмотреть, как идёт настоящее дело от начала до конца →</a></p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Почему так</div>
+    <h2>Четыре вещи, на которых всё держится</h2>
+    <div class="trust">
+      <div><h3>Цена известна заранее</h3>
+        <p>Стандартные позиции — с твёрдой ценой на сайте. Нестандартные — с бесплатной оценкой за один рабочий день и фиксацией в договоре.</p></div>
+      <div><h3>Переделка за наш счёт</h3>
+        <p>Если документ не примут из-за формата — переоформляем сами. Формат согласуем с принимающей стороной до того, как вы что-то оплатите.</p></div>
+      <div><h3>Обещаем только свою часть</h3>
+        <p>По своей работе называем дату. По срокам государственных органов — диапазон и честный статус, а не красивое число.</p></div>
+      <div><h3>Ваши данные остаются вашими</h3>
+        <p>Не передаём их ни американским, ни российским органам. Храним минимум и удаляем после закрытия дела.</p></div>
+    </div>
+  </section>
+
+  <section id="zayavka">
+    <div class="eyebrow">Заявка</div>
+    <h2>Расскажите, что нужно</h2>
+    <p class="sub">Достаточно пары строк. Уточняющие вопросы зададим сами — так быстрее, чем заполнять длинную анкету.</p>
+    <div class="form">
+      <div class="fields">
+        <div><label for="nm">Как к вам обращаться</label><input id="nm" type="text" placeholder="Имя"></div>
+        <div><label for="em">Почта или Telegram</label><input id="em" type="text" placeholder="mail@example.com"></div>
+      </div>
+      <label for="ms" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Что нужно сделать</label>
+      <textarea id="ms" placeholder="Например: в Калининграде квартира матери, я в Иллинойсе, выехать не могу"></textarea>
+      <div style="margin-top:14px"><button class="btn" id="send">Отправить заявку</button></div>
+      <p class="note" style="margin-top:12px">Мы не консультируем по иммиграционным вопросам. Если вопрос касается вашего статуса в США — направим к иммиграционному адвокату.</p>
+      <div class="sent" id="sent"><strong>Заявка принята.</strong> Номер обращения <span class="case" id="caseno"></span>. Письмо с планом уже отправлено.</div>
+    </div>
+  </section>
+
+</div>
+
+<footer><div class="wrap">
+  <p>«Дело в России» — сервис подготовки документов и координации. Мы не являемся юридической фирмой и не оказываем юридических консультаций по праву США. Юридическую работу по праву Российской Федерации выполняет юрист-партнёр в России на основании отдельного договора.</p>
+  <p>Мы не представляем консульские учреждения и государственные органы Российской Федерации.</p>
+</div></footer>
+
+<script>
+(function(){
+var D={
+ poa:{t:'Доверенность для России',
+  d:'Текст составляет юрист по праву РФ под вашу конкретную задачу — не шаблон. Шаблон и есть главная причина отказов.',
+  tag:'Фиксированная цена',p:'$550',time:'10–14 дней',est:false,
+  incl:['Составление текста юристом в России','Нотариальное заверение подписи в вашем штате','Апостиль секретаря штата','Перевод и заверение в России','Доставка и подтверждение приёмки','Переделка за наш счёт, если не примут'],
+  need:['Скан документа, удостоверяющего личность','Данные того, кто будет представителем','Коротко — что именно он должен сделать']},
+ doc:{t:'Получить документ из России',
+  d:'Свидетельства ЗАГС, архивные справки, выписки ЕГРН, документы о стаже. Запрашиваем, получаем, легализуем и привозим.',
+  tag:'Фиксированная цена',p:'$600',time:'4–8 недель · срочно +50%',est:false,
+  incl:['Запрос в нужный орган или архив','Получение оригинала или дубликата','Апостиль в России, если он нужен','Доставка в США','Проверка, что документ примут там, куда вы его несёте'],
+  need:['Что за документ и для чего он нужен','Что известно: даты, место, прежние фамилии','Скан вашего удостоверения личности']},
+ realty:{t:'Недвижимость в России',
+  d:'От «сдать и не думать» до полной продажи. Отдельно и честно обсуждаем ограничения на расчёты — до договора, а не после.',
+  tag:'Оценка за 1 рабочий день',p:'от $150/мес',time:'управление · продажа от $5 000',est:true,
+  incl:['Проверка объекта по ЕГРН и по долгам','Управление: аренда, платежи, ЖКХ, отчёт раз в квартал','Продажа: доверенность, сделка, регистрация','Разбор налогов для нерезидента','Честная картина по расчётам и ограничениям'],
+  need:['Адрес объекта и на кого он оформлен','Что хотите: сдавать, продать или разобраться','Есть ли кто-то, кто имеет доступ к квартире']},
+ inherit:{t:'Наследство в России',
+  d:'Оформление прав на имущество: ведение дела у нотариуса, сбор документов, свидетельство о праве, регистрация собственности.',
+  tag:'Оценка за 1 рабочий день',p:'от $4 500',time:'экстренный старт — $1 200',est:true,
+  incl:['Доверенность и открытие наследственного дела','Сбор и легализация документов из разных стран','Розыск имущества, если состав неизвестен','Свидетельство о праве на наследство','Регистрация права собственности'],
+  need:['Кто наследодатель и кем он вам приходится','Что известно про имущество','Дата — по ней сразу скажем, что успеваем'],
+  soft:'<div class="soft"><b>Если ушёл близкий человек</b>На принятие наследства в России отведено шесть месяцев с даты смерти, а подготовка документов из США занимает четыре-пять. Скажите нам дату — посчитаем, сколько осталось, и честно ответим, что ещё помещается, а что уже требует другой стратегии. Это бесплатно и ни к чему не обязывает.</div>'},
+ pension:{t:'Пенсия и справки',
+  d:'Чтобы выплаты не остановили: акт о личной явке, справки, взаимодействие с фондом. Напоминаем заранее — раз в год сами.',
+  tag:'Фиксированная цена',p:'$320',time:'в год · подписка',est:false,
+  incl:['Акт о личной явке и его направление','Справки и запросы в фонд','Разбор, если выплаты уже приостановили','Напоминание за месяц до следующего срока'],
+  need:['СНИЛС или данные пенсионного дела','Скан паспорта','Что именно случилось, если выплаты остановлены']},
+ close:{t:'Закрыть дела после отъезда',
+  d:'То, что осталось незакрытым и тихо копит проблемы: ИП, долги у приставов, регистрация, счета, брак.',
+  tag:'Оценка за 1 рабочий день',p:'от $800',time:'обычно 3–8 недель',est:true,
+  incl:['Проверка: что на вас числится и какие долги','Закрытие ИП и снятие с учёта','Работа с исполнительными производствами','Банковские счета и подписки','Расторжение брака дистанционно'],
+  need:['Что вас беспокоит или что уже прилетело','ИНН, если он есть под рукой','Скан удостоверения личности']}
+};
+var cur=null;
+document.querySelectorAll('.tile').forEach(function(b){
+  b.addEventListener('click',function(){
+    var k=b.dataset.k;
+    document.querySelectorAll('.tile').forEach(function(x){x.setAttribute('aria-pressed','false')});
+    b.setAttribute('aria-pressed','true');
+    var o=D[k];cur=k;
+    document.getElementById('aTitle').textContent=o.t;
+    document.getElementById('aDesc').textContent=o.d;
+    document.getElementById('aTag').textContent=o.tag;
+    document.getElementById('aP').textContent=o.p;
+    document.getElementById('aT').textContent=o.time;
+    document.getElementById('aPrice').className='pricebox'+(o.est?' est':'');
+    var ul=document.getElementById('aIncl');ul.innerHTML='';
+    o.incl.forEach(function(i){var li=document.createElement('li');li.textContent=i;ul.appendChild(li)});
+    var ol=document.getElementById('aNeed');ol.innerHTML='';
+    o.need.forEach(function(i){var li=document.createElement('li');li.textContent=i;ol.appendChild(li)});
+    document.getElementById('aSoft').innerHTML=o.soft||'';
+    var a=document.getElementById('answer');a.classList.add('on');
+    a.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+});
+document.getElementById('send').addEventListener('click',function(){
+  document.getElementById('caseno').textContent='RU-26-'+Math.floor(Math.random()*9000+1000);
+  document.getElementById('sent').classList.add('on');
+});
+})();
+</script>
+</body>
+</html>
